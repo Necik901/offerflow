@@ -40,6 +40,16 @@ async function getTarget() {
   throw new Error('未能连接到 Electron 页面');
 }
 
+async function waitFor(cdp, expression, timeout) {
+  const deadline = Date.now() + (timeout || 15000);
+  while (Date.now() < deadline) {
+    const r = await cdp.send('Runtime.evaluate', { expression, returnByValue: true });
+    if (r.result && r.result.value) return true;
+    await sleep(250);
+  }
+  return false;
+}
+
 function connect(url) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url);
@@ -102,7 +112,14 @@ function connect(url) {
     cdp = await connect(target.webSocketDebuggerUrl);
     await cdp.send('Runtime.enable');
     await cdp.send('Page.enable');
-    await sleep(1200); // 等首屏渲染与数据种子
+
+    // 页面与脚本都加载完成、首屏渲染出统计卡后再断言，避免慢机器上的时序抖动
+    const ready = await waitFor(
+      cdp,
+      "document.readyState === 'complete' && typeof AI === 'object' && document.querySelectorAll('.stat').length > 0",
+      20000
+    );
+    ok('页面就绪（脚本与首屏渲染完成）', ready);
 
     const probe = `(() => {
       const out = {};
