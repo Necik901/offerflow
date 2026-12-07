@@ -7,6 +7,13 @@
 
 `Vanilla JS` · `Electron 45` · `DeepSeek API` · `离线可用` · `MIT`
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-necik901.github.io%2Fofferflow-2b57f0)](https://necik901.github.io/offerflow/)
+[![build](https://github.com/Necik901/offerflow/actions/workflows/build.yml/badge.svg)](https://github.com/Necik901/offerflow/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/Necik901/offerflow)](https://github.com/Necik901/offerflow/releases/latest)
+[![license](https://img.shields.io/github/license/Necik901/offerflow)](LICENSE)
+
+**在线试用 → https://necik901.github.io/offerflow/**（免下载，打开即用）
+
 ---
 
 ## 为什么做这个
@@ -81,9 +88,15 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 ---
 
-## 三种使用方式
+## 四种使用方式
 
-### 方式一：安装包（Windows 10/11 x64）
+### 方式一：在线试用（免下载）
+
+直接打开 **https://necik901.github.io/offerflow/** ，浏览器里就能用全部功能，不需要下载 100MB+ 的安装包。
+
+适合先看看合不合用。数据存在你自己浏览器的 `localStorage` 里（按域名隔离），清缓存会丢；长期使用建议装桌面版。
+
+### 方式二：安装包（Windows 10/11 x64）
 
 到 [Releases](../../releases) 下载：
 
@@ -92,7 +105,7 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 > 未购买代码签名证书，首次运行 SmartScreen 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。
 
-### 方式二：直接跑网页版（零依赖）
+### 方式三：直接跑网页版（零依赖）
 
 纯静态文件，不需要 Node.js、不需要构建：
 
@@ -104,7 +117,7 @@ python -m http.server 8123
 
 > 必须通过 http 打开（不能双击 `index.html`），否则浏览器会限制 `localStorage` 与跨域请求。
 
-### 方式三：开发模式
+### 方式四：开发模式
 
 需要 Node.js 22+。
 
