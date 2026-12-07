@@ -76,6 +76,30 @@ def round_icon(size):
     return out
 
 
+IOS = os.path.join(MOBILE, "ios", "App", "App", "Assets.xcassets")
+
+
+def ios_icon(size=1024):
+    """iOS 图标：不能带 alpha，且要铺满画布（系统自己切圆角）。"""
+    canvas = Image.new("RGB", (size, size), (0, 0, 0))
+    d = ImageDraw.Draw(canvas)
+    for y in range(size):
+        t = y / max(1, size - 1)
+        c = tuple(int(BRAND[i] + (BRAND_DARK[i] - BRAND[i]) * t) for i in range(3))
+        d.line([(0, y), (size, y)], fill=c)
+    ring = ring_layer(size, diameter_ratio=0.549, stroke_ratio=0.115)
+    canvas.paste(ring, (0, 0), ring)
+    return canvas
+
+
+def ios_splash(w=2732, h=2732):
+    canvas = Image.new("RGB", (w, h), (255, 255, 255))
+    s = int(min(w, h) * 0.20)
+    icon = legacy_icon(s)
+    canvas.paste(icon, ((w - s) // 2, (h - s) // 2), icon)
+    return canvas
+
+
 def write(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path)
@@ -123,6 +147,13 @@ def main():
             "</resources>\n"
         )
     print("  values/ic_launcher_background.xml -> #2B57F0")
+
+    if os.path.isdir(IOS):
+        print("生成 iOS 资源：")
+        write(ios_icon(), os.path.join(IOS, "AppIcon.appiconset", "AppIcon-512@2x.png"))
+        for name in ("splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"):
+            write(ios_splash(), os.path.join(IOS, "Splash.imageset", name))
+
     return 0
 
 

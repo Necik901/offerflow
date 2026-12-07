@@ -1,0 +1,98 @@
+name: build-ios
+
+permissions:
+  contents: write   # 打 tag 时用 GITHUB_TOKEN 更新 Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Sync web assets into the iOS project
+        working-directory: mobile
+        run: |
+          node scripts/sync.js
+          npx cap sync ios
+
+      - name: Build unsigned device app (arm64)
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos -arch arm64 \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+
+      - name: Build simulator app
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+
+      - name: Package .ipa and simulator zip
+        working-directory: mobile/ios/App
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('../../package.json').version || '0.0.0'")"
+          echo "version from mobile package.json: $VERSION"
+
+          APP_DEVICE="build/Build/Products/Release-iphoneos/App.app"
+          APP_SIM="build/Build/Products/Release-iphonesimulator/App.app"
+          ls -d "$APP_DEVICE" "$APP_SIM"
+
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP_DEVICE" out/Payload/
+          # 未签名 ipa：装到真机前需自行用 AltStore / Sideloadly 重签
+          (cd out && zip -qry "../OfferFlow-${VERSION}-ios-arm64-unsigned.ipa" Payload)
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_SIM" \
+            "OfferFlow-${VERSION}-ios-simulator.zip"
+
+          ls -lh ./*.ipa ./*.zip
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfferFlow-ios
+          path: |
+            mobile/ios/App/*.ipa
+            mobile/ios/App/*.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" mobile/ios/App/*.ipa mobile/ios/App/*.zip --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              mobile/ios/App/*.ipa mobile/ios/App/*.zip \
+              --title "OfferFlow ${GITHUB_REF_NAME}" \
+              --notes "详见 [CHANGELOG](https://github.com/Necik901/offerflow/blob/main/docs/CHANGELOG.md)。iOS 为未签名包，需自行重签后安装。"
+          fi

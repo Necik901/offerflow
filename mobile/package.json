@@ -1,6 +1,6 @@
 {
   "name": "offerflow-mobile",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "OfferFlow 校招投递管理 · Android 客户端（Capacitor 壳 + 共用网页资源）",
   "scripts": {
@@ -14,6 +14,7 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4"
   },

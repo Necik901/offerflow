@@ -114,58 +114,92 @@ function saveState() {
 
 /* ---------------- 菜单 ---------------- */
 
+function showAbout() {
+  dialog.showMessageBox(win, {
+    type: 'info',
+    title: '关于 OfferFlow',
+    message: 'OfferFlow · 校招投递管理',
+    detail:
+      '版本 ' + app.getVersion() + '\n\n' +
+      '本地记录校招投递与招聘流程，支持 DeepSeek 辅助分析。\n' +
+      '所有数据保存在这台电脑上：' + app.getPath('userData') + '\n' +
+      '（数据不会上传，卸载前请先在「设置」中导出 JSON 备份）',
+    buttons: ['好'],
+    noLink: true,
+  });
+}
+
 function buildMenu() {
-  const template = [
-    {
-      label: '文件',
+  const isMac = process.platform === 'darwin';
+  const template = [];
+
+  // macOS 的第一个子菜单必须是应用菜单，否则「关于/隐藏/退出」没地方放
+  if (isMac) {
+    template.push({
+      label: app.name,
       submenu: [
-        {
-          label: '打开数据目录',
-          click() {
-            shell.openPath(app.getPath('userData'));
-          },
+        { label: '关于 OfferFlow', click: showAbout },
+        { type: 'separator' },
+        { role: 'hide', label: '隐藏 OfferFlow' },
+        { role: 'hideOthers', label: '隐藏其他' },
+        { role: 'unhide', label: '显示全部' },
+        { type: 'separator' },
+        { role: 'quit', label: '退出 OfferFlow' },
+      ],
+    });
+  }
+
+  template.push({
+    label: '文件',
+    submenu: [
+      {
+        label: '打开数据目录',
+        click() {
+          shell.openPath(app.getPath('userData'));
         },
-        { type: 'separator' },
-        { role: 'quit', label: '退出' },
-      ],
-    },
-    {
-      label: '视图',
-      submenu: [
-        { role: 'reload', label: '重新加载' },
-        { role: 'forceReload', label: '强制重新加载' },
-        { type: 'separator' },
-        { role: 'resetZoom', label: '实际大小' },
-        { role: 'zoomIn', label: '放大' },
-        { role: 'zoomOut', label: '缩小' },
-        { type: 'separator' },
-        { role: 'togglefullscreen', label: '全屏' },
-        { role: 'toggleDevTools', label: '开发者工具' },
-      ],
-    },
-    {
+      },
+      { type: 'separator' },
+      isMac ? { role: 'close', label: '关闭窗口' } : { role: 'quit', label: '退出' },
+    ],
+  });
+
+  // 编辑菜单在 macOS 上是必需的：没有它 Cmd+C / Cmd+V 在输入框里完全没反应
+  template.push({
+    label: '编辑',
+    submenu: [
+      { role: 'undo', label: '撤销' },
+      { role: 'redo', label: '重做' },
+      { type: 'separator' },
+      { role: 'cut', label: '剪切' },
+      { role: 'copy', label: '复制' },
+      { role: 'paste', label: '粘贴' },
+      { role: 'selectAll', label: '全选' },
+    ],
+  });
+
+  template.push({
+    label: '视图',
+    submenu: [
+      { role: 'reload', label: '重新加载' },
+      { role: 'forceReload', label: '强制重新加载' },
+      { type: 'separator' },
+      { role: 'resetZoom', label: '实际大小' },
+      { role: 'zoomIn', label: '放大' },
+      { role: 'zoomOut', label: '缩小' },
+      { type: 'separator' },
+      { role: 'togglefullscreen', label: '全屏' },
+      { role: 'toggleDevTools', label: '开发者工具' },
+    ],
+  });
+
+  // macOS 的「关于」已经在应用菜单里，这里不再重复
+  if (!isMac) {
+    template.push({
       label: '帮助',
-      submenu: [
-        {
-          label: '关于 OfferFlow',
-          click() {
-            dialog.showMessageBox(win, {
-              type: 'info',
-              title: '关于 OfferFlow',
-              message: 'OfferFlow · 校招投递管理',
-              detail:
-                '版本 ' + app.getVersion() + '\n\n' +
-                '本地记录校招投递与招聘流程，支持 DeepSeek 辅助分析。\n' +
-                '所有数据保存在这台电脑上：' + app.getPath('userData') + '\n' +
-                '（数据不会上传，卸载前请先在「设置」中导出 JSON 备份）',
-              buttons: ['好'],
-              noLink: true,
-            });
-          },
-        },
-      ],
-    },
-  ];
+      submenu: [{ label: '关于 OfferFlow', click: showAbout }],
+    });
+  }
+
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
@@ -184,7 +218,7 @@ function createWindow() {
     show: false,
     backgroundColor: '#f7f8fa',
     title: 'OfferFlow · 校招投递管理',
-    icon: path.join(ROOT, 'build', 'icon.ico'),
+    icon: path.join(ROOT, 'build', process.platform === 'darwin' ? 'icon.icns' : 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
@@ -214,10 +248,14 @@ function createWindow() {
     }
   });
 
-  // F12 / Ctrl+Shift+I 打开调试
+  // F12 / Ctrl+Shift+I（macOS 用 Cmd+Opt+I）打开调试
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
-    const isDevTools = input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i');
+    const key = String(input.key || '').toLowerCase();
+    const isDevTools =
+      input.key === 'F12' ||
+      (input.control && input.shift && key === 'i') ||
+      (input.meta && input.alt && key === 'i');
     if (isDevTools) {
       win.webContents.toggleDevTools();
       e.preventDefault();
@@ -258,8 +296,9 @@ if (!app.requestSingleInstanceLock()) {
     });
   });
 
+  // macOS 关窗不退出应用（点 Dock 图标重新开窗），符合平台习惯
   app.on('window-all-closed', () => {
-    app.quit();
+    if (process.platform !== 'darwin') app.quit();
   });
 
   app.on('will-quit', () => {

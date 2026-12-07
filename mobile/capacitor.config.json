@@ -4,12 +4,18 @@
   "webDir": "www",
   "server": {
     "androidScheme": "https",
+    "iosScheme": "https",
     "hostname": "localhost"
   },
   "android": {
     "backgroundColor": "#ffffff",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "backgroundColor": "#ffffff",
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
     "SplashScreen": {

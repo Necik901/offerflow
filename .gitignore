@@ -16,6 +16,21 @@ mobile/android/app/src/main/assets/capacitor.config.json
 mobile/android/app/src/main/assets/capacitor.plugins.json
 *.apk
 *.aab
+*.ipa
+*.dmg
+
+# iOS 工程
+mobile/ios/App/build/
+mobile/ios/App/Pods/
+mobile/ios/App/output/
+mobile/ios/DerivedData/
+mobile/ios/App/App/public/
+mobile/ios/App/App/capacitor.config.json
+mobile/ios/App/App/config.xml
+mobile/ios/App/App/cordova.js
+mobile/ios/App/App/cordova_plugins.js
+mobile/ios/App/CapApp-SPM/.build/
+mobile/ios/App/CapApp-SPM/Packages/
 
 # 签名密钥（自行生成，切勿提交）
 mobile/keystore/

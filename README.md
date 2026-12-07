@@ -1,7 +1,7 @@
 # OfferFlow · 校招投递管理
 
 > 面向应届生的校招投递管理应用：把散落在 Excel、备忘录和聊天记录里的投递进度，收进一个清晰的地方。
-> 原生 JavaScript 前端，同一份代码跑在**网页 / Windows 桌面 / Android** 三端；DeepSeek 辅助分析，**数据全程留在本机**。
+> 原生 JavaScript 前端，同一份代码跑在**网页 / Windows / macOS / Android / iOS** 五端；DeepSeek 辅助分析，**数据全程留在本机**。
 
 ![概览](docs/screenshots/overview.png)
 
@@ -9,6 +9,8 @@
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-necik901.github.io%2Fofferflow-2b57f0)](https://necik901.github.io/offerflow/)
 [![build](https://github.com/Necik901/offerflow/actions/workflows/build.yml/badge.svg)](https://github.com/Necik901/offerflow/actions/workflows/build.yml)
+[![build-macos](https://github.com/Necik901/offerflow/actions/workflows/build-macos.yml/badge.svg)](https://github.com/Necik901/offerflow/actions/workflows/build-macos.yml)
+[![build-ios](https://github.com/Necik901/offerflow/actions/workflows/build-ios.yml/badge.svg)](https://github.com/Necik901/offerflow/actions/workflows/build-ios.yml)
 [![release](https://img.shields.io/github/v/release/Necik901/offerflow)](https://github.com/Necik901/offerflow/releases/latest)
 [![license](https://img.shields.io/github/license/Necik901/offerflow)](LICENSE)
 
@@ -88,7 +90,7 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 ---
 
-## 五种使用方式
+## 七种使用方式
 
 ### 方式一：在线试用（免下载）
 
@@ -96,18 +98,18 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 适合先看看合不合用。数据存在你自己浏览器的 `localStorage` 里（按域名隔离），清缓存会丢；长期使用建议装桌面版。
 
-### 方式二：安装包（Windows 10/11 x64）
+### 方式二：Windows 安装包（Windows 10/11 x64）
 
 到 [Releases](../../releases) 下载：
 
-- `OfferFlow-Setup-1.0.0.exe` —— 安装版，自动创建桌面与开始菜单快捷方式
-- `OfferFlow-Portable-1.0.0.exe` —— 便携版，单文件双击即用
+- `OfferFlow-Setup-1.2.0.exe` —— 安装版，自动创建桌面与开始菜单快捷方式
+- `OfferFlow-Portable-1.2.0.exe` —— 便携版，单文件双击即用
 
 > 未购买代码签名证书，首次运行 SmartScreen 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。
 
 ### 方式三：安卓版（Android 7.0+）
 
-到 [Releases](../../releases) 下载 `OfferFlow-1.1.0.apk`，传到手机安装即可（首次需允许「安装未知来源应用」）。
+到 [Releases](../../releases) 下载 `OfferFlow-1.2.0.apk`，传到手机安装即可（首次需允许「安装未知来源应用」）。
 
 界面针对手机重做过：底部五项导航、顶栏一键新增、详情与表单全屏展示、阶段编辑压缩成两行、返回键先关弹层再回概览。功能与桌面版完全一致。
 
@@ -117,7 +119,32 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 > 数据存在应用私有的 WebView 存储里，与桌面版 / 网页版不互通，迁移用「设置 → 导出 JSON」。
 > 从源码自行构建见 [docs/BUILD-ANDROID.md](docs/BUILD-ANDROID.md)。
 
-### 方式四：直接跑网页版（零依赖）
+### 方式四：iOS 版（iOS 15+）
+
+到 [Releases](../../releases) 下载：
+
+- `OfferFlow-1.2.0-ios-arm64-unsigned.ipa` —— 真机包，**未签名**，需用 AltStore / Sideloadly / Xcode 用自己的 Apple ID 重签后安装
+- `OfferFlow-1.2.0-ios-simulator.zip` —— 模拟器包，用 Xcode 模拟器直接跑，适合先看效果
+
+没有 Apple 开发者账号（每年 99 美元）就没法做可直装的签名，这是苹果的硬限制；自签一次有效期 7 天，重签保留数据。
+
+> iOS 与安卓共用同一套 Capacitor 壳和网页资源，交互与安卓版一致（竖屏锁定，iPad 支持横竖屏）。
+> 从源码自行构建见 [docs/BUILD-IOS.md](docs/BUILD-IOS.md)。
+
+### 方式五：macOS 版（macOS 11+，Intel / Apple Silicon 双架构）
+
+到 [Releases](../../releases) 下载对应芯片的包：
+
+- `OfferFlow-1.2.0-mac-arm64.dmg` —— Apple Silicon（M1 及以后）
+- `OfferFlow-1.2.0-mac-x64.dmg` —— Intel Mac
+- 另有同名 `.zip`，解压后同样是 `OfferFlow.app`
+
+首次打开会被 Gatekeeper 拦下（提示「无法验证开发者」）：在图标上**右键 → 打开**，或执行
+`xattr -dr com.apple.quarantine /Applications/OfferFlow.app`。未做公证（notarization），原因同 Windows：没有付费签名。
+
+> 从源码自行构建见 [docs/BUILD-MACOS.md](docs/BUILD-MACOS.md)。
+
+### 方式六：直接跑网页版（零依赖）
 
 纯静态文件，不需要 Node.js、不需要构建：
 
@@ -129,7 +156,7 @@ python -m http.server 8123
 
 > 必须通过 http 打开（不能双击 `index.html`），否则浏览器会限制 `localStorage` 与跨域请求。
 
-### 方式五：开发模式
+### 方式七：开发模式
 
 需要 Node.js 22+。
 
@@ -137,7 +164,8 @@ python -m http.server 8123
 cd desktop
 npm install
 npm start        # 同步网页文件并启动 Electron
-npm run dist     # 打包出安装版 + 便携版到 desktop/release/
+npm run dist     # 打包出 Windows 安装版 + 便携版到 desktop/release/
+npm run dist:mac # 在 macOS 上打包 dmg + zip（Windows 上打不了 macOS 包）
 ```
 
 ---
@@ -219,24 +247,28 @@ offerflow/
 ├── ai.js                   # DeepSeek 接入层（chat / parseJD / prep / compare）
 ├── docs/
 │   ├── ARCHITECTURE.md     # 架构与实现细节
-│   ├── BUILD.md            # 桌面版打包与发布
+│   ├── BUILD.md            # 桌面版（Windows）打包与发布
 │   ├── BUILD-ANDROID.md    # 安卓版构建、签名与调试
+│   ├── BUILD-IOS.md        # iOS 构建、签名与安装路线
+│   ├── BUILD-MACOS.md      # macOS 打包、未签名包与 Gatekeeper
 │   ├── CHANGELOG.md        # 版本记录
 │   └── screenshots/        # 桌面截图 + mobile-*.png 手机截图
-├── desktop/                # Electron 桌面壳
-│   ├── main.js             # 主进程：内置静态服务 + 窗口 + 菜单
-│   ├── package.json        # electron-builder 配置
-│   ├── build/icon.ico      # 应用图标
+├── desktop/                # Electron 桌面壳（Windows / macOS 共用）
+│   ├── main.js             # 主进程：内置静态服务 + 窗口 + 平台菜单
+│   ├── package.json        # electron-builder 配置（win nsis/portable + mac dmg/zip）
+│   ├── build/              # icon.ico / icon.icns / icon-1024.png
 │   └── scripts/
 │       ├── sync.js         # 把网页文件同步到 desktop/app（单一源文件）
-│       ├── make-icon.py    # 用 Pillow 生成多尺寸 icns/ico
+│       ├── make-icon.py    # 用 Pillow 生成 ico / png / icns
 │       └── smoke.js        # 通过 CDP 驱动真实窗口做冒烟测试
-└── mobile/                 # Capacitor 安卓壳（与桌面壳共用同一份前端）
-    ├── capacitor.config.json
-    ├── android/            # 原生工程（Gradle，compileSdk 36 / minSdk 24）
-    └── scripts/
-        ├── sync.js         # 把网页文件同步到 mobile/www
-        └── make-icons.py   # 生成各密度 launcher 图标与启动图
+├── mobile/                 # Capacitor 手机壳（安卓 + iOS 共用同一份前端）
+│   ├── capacitor.config.json
+│   ├── android/            # 原生工程（Gradle，compileSdk 36 / minSdk 24）
+│   ├── ios/                # 原生工程（Xcode 16 / SPM，iOS 15+）
+│   └── scripts/
+│       ├── sync.js         # 把网页文件同步到 mobile/www
+│       └── make-icons.py   # 生成安卓各密度图标、启动图，以及 iOS 的 1024 图标
+└── .github/workflows/      # 三平台 CI：build.yml（win）/ build-macos / build-ios
 ```
 
 ---
@@ -320,6 +352,31 @@ offerflow/
 4. **桌面回归** —— 修 (3) 时一度给 `.modal > form` 加了 `flex: 1`，桌面弹窗高度是 `auto`，直接把表单压扁成一条。最终把伸缩值只放在移动端规则里，两端各跑一遍截图确认。
 
 安装包的信任链最短：`keytool` 自签名 → `apksigner verify` 校验证书 → `aapt2 dump badging` 核对包名/版本/权限 → 模拟器安装运行。APK 约 3 MB。
+
+### 第五轮：补齐 iOS 与 macOS
+
+iOS 复用安卓那套 Capacitor 壳，只有几处必须按苹果的规矩改：
+
+| 问题 | 处理 |
+| --- | --- |
+| 页面来源是 `capacitor://localhost`，DeepSeek 的 CORS 只放行 `https://localhost` | `server.iosScheme = "https"`，与安卓的 `androidScheme` 对齐 |
+| App Store / Xcode 拒绝含 alpha 的图标 | 图标改用 RGB、铺满 1024 画布（系统自己切圆角） |
+| 干净克隆下 `xcodebuild -scheme App` 报找不到 scheme | 补共享 `App.xcscheme` |
+| 没有 Apple 开发者账号拿不到可直装的签名 | CI 只出**未签名** `.ipa` + 模拟器包，README 写清三条自签路线 |
+
+Capacitor 8 的 iOS 侧已经全量迁到 Swift Package Manager，`cap sync ios` 会重写
+`CapApp-SPM/Package.swift`，所以整条链路不需要 CocoaPods，CI 上少了一个最容易坏的环节。
+
+macOS 版仍是那个 Electron 壳，真正的差异在平台约定：
+
+- **「编辑」菜单是必需的** —— 不加 `role: copy/paste`，`Cmd+C` / `Cmd+V` 在输入框里完全没反应，这是 Electron 应用的经典坑
+- 关掉最后一个窗口不退出应用，点 Dock 图标重开（`activate` 里重建窗口，本地服务保持存活）
+- 菜单第一项换成应用菜单（关于 / 隐藏 / 退出），否则「关于」在 macOS 上无处安放
+- 图标版式不同：macOS 要求四周留白，用 ICNS 容器封装 8 档尺寸；Windows 用多尺寸 ICO
+
+打包侧的经验：`electron-builder` 每次都会绕过 `node_modules` 再下一份 Electron 压缩包，
+镜像不稳时这一步会 502 卡死。`--config.electronDist=node_modules/electron/dist` 直接复用已解压的发行版，
+全程不联网（详见 `docs/BUILD.md`）。
 
 ---
 

@@ -1,0 +1,58 @@
+name: build-macos
+
+permissions:
+  contents: write   # 打 tag 时用 GITHUB_TOKEN 更新 Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build dmg + zip (x64 and arm64)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:mac
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfferFlow-macos
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 幂等：Release 已存在（别的平台先发布过）时只覆盖上传
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" desktop/release/*.dmg desktop/release/*.zip --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              desktop/release/*.dmg \
+              desktop/release/*.zip \
+              --title "OfferFlow ${GITHUB_REF_NAME}" \
+              --notes "详见 [CHANGELOG](https://github.com/Necik901/offerflow/blob/main/docs/CHANGELOG.md)。未签名安装包，首次打开请右键「打开」。"
+          fi

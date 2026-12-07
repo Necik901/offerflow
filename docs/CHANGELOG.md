@@ -1,5 +1,45 @@
 # 更新记录
 
+## 1.2.0 (2026-12-07)
+
+**macOS 版（新）**
+
+- Electron 同一份主进程代码，按平台分支：应用菜单（关于 / 隐藏 / 退出）、关最后一个窗口不退出、
+  `Cmd+Q` 退出、`Cmd+Opt+I` 开调试
+- 新增「编辑」菜单——macOS 上没有它，输入框里的 `Cmd+C` / `Cmd+V` 会完全失效
+- 图标改为 macOS 版式：1024 画布四周留白（内容区 80%），输出 `.icns`
+  （ic11/ic12/ic07/ic13/ic08/ic14/ic09/ic10 八档）
+- 打包配置 `mac`：dmg + zip，x64 与 arm64 分开出，`identity: null` 跳过签名
+- 新增 `.github/workflows/build-macos.yml`（`macos-latest` 构建并发布）
+
+**iOS 版（新）**
+
+- Capacitor 8 iOS 工程（SPM，无需 CocoaPods），与安卓共用 `www` 与 `capacitor.config.json`
+- `server.iosScheme` 设为 `https`：默认的 `capacitor://localhost` 会被 DeepSeek 的 CORS 拒绝，
+  改后 origin 为 `https://localhost`，与安卓一致
+- iOS 图标 1024 无 alpha（RGB、满画布），启动图 2732×2732 三档
+- `Info.plist`：显示名 OfferFlow、iPhone 竖屏锁定、`ITSAppUsesNonExemptEncryption=false`
+- 补共享 scheme `App.xcscheme`，干净克隆下 `xcodebuild -scheme App` 可直接用
+- 产物两种：未签名真机包 `*-ios-arm64-unsigned.ipa`（需自行重签）与
+  `*-ios-simulator.zip`（Xcode 模拟器直接跑）
+- 新增 `.github/workflows/build-ios.yml`
+
+**构建与文档**
+
+- 新增 `docs/BUILD-MACOS.md`、`docs/BUILD-IOS.md`：前置条件、命令、签名与 Gatekeeper 绕过、
+  平台差异表、常见问题
+- `docs/BUILD.md` 增加「打包时 502 / 卡在下载 Electron」的解法：
+  `--config.electronDist=node_modules/electron/dist` 复用本地发行版
+- `desktop/scripts/make-icon.py` 增加 `icon.icns` 与 `icon-1024.png` 输出
+- README 使用方式扩到七种（在线 / Windows / 安卓 / iOS / macOS / 自建网页 / 开发模式）
+- 版本号统一 1.2.0：desktop 1.2.0、Android `versionCode 3` / `versionName 1.2.0`、
+  iOS `MARKETING_VERSION 1.2.0` / `CURRENT_PROJECT_VERSION 3`
+
+**修复**
+
+- `desktop/main.js` 的「关于」对话框抽成 `showAbout()`，macOS 应用菜单与 Windows 帮助菜单共用，
+  避免两处重复代码
+
 ## 1.1.0 (2026-12-07)
 
 **安卓版（新）**
