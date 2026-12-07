@@ -1,5 +1,14 @@
 # 更新记录
 
+## 未发布
+
+**网页版托管**
+
+- 通过 GitHub Pages 发布在线试用版本：<https://necik901.github.io/offerflow/>
+- 新增 `.nojekyll`，确保静态文件原样发布、不被 Jekyll 处理
+- 功能与桌面版完全一致；数据按域名隔离存在浏览器 `localStorage`，清缓存即丢失
+- README 增加在线演示入口与 build / release / license 徽章
+
 ## 1.0.0 (2026-12-07)
 
 首个可安装版本。
