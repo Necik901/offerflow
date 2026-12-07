@@ -1,11 +1,11 @@
 # OfferFlow · 校招投递管理
 
-> 面向应届生的校招投递管理桌面应用：把散落在 Excel、备忘录和聊天记录里的投递进度，收进一个清晰的地方。
-> 原生 JavaScript 前端 + Electron 打包 + DeepSeek 辅助分析，**数据全程留在本机**。
+> 面向应届生的校招投递管理应用：把散落在 Excel、备忘录和聊天记录里的投递进度，收进一个清晰的地方。
+> 原生 JavaScript 前端，同一份代码跑在**网页 / Windows 桌面 / Android** 三端；DeepSeek 辅助分析，**数据全程留在本机**。
 
 ![概览](docs/screenshots/overview.png)
 
-`Vanilla JS` · `Electron 45` · `DeepSeek API` · `离线可用` · `MIT`
+`Vanilla JS` · `Electron 45` · `Capacitor 8` · `DeepSeek API` · `离线可用` · `MIT`
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-necik901.github.io%2Fofferflow-2b57f0)](https://necik901.github.io/offerflow/)
 [![build](https://github.com/Necik901/offerflow/actions/workflows/build.yml/badge.svg)](https://github.com/Necik901/offerflow/actions/workflows/build.yml)
@@ -88,7 +88,7 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 ---
 
-## 四种使用方式
+## 五种使用方式
 
 ### 方式一：在线试用（免下载）
 
@@ -105,7 +105,19 @@ DeepSeek Key / 接口地址 / 模型配置、连接测试、JSON 导入导出、
 
 > 未购买代码签名证书，首次运行 SmartScreen 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。
 
-### 方式三：直接跑网页版（零依赖）
+### 方式三：安卓版（Android 7.0+）
+
+到 [Releases](../../releases) 下载 `OfferFlow-1.1.0.apk`，传到手机安装即可（首次需允许「安装未知来源应用」）。
+
+界面针对手机重做过：底部五项导航、顶栏一键新增、详情与表单全屏展示、阶段编辑压缩成两行、返回键先关弹层再回概览。功能与桌面版完全一致。
+
+<img src="docs/screenshots/mobile-records.png" width="300" alt="安卓版投递记录" />
+
+> 未上架应用商店，因此没有商店签名背书；APK 用项目自签名证书打包。
+> 数据存在应用私有的 WebView 存储里，与桌面版 / 网页版不互通，迁移用「设置 → 导出 JSON」。
+> 从源码自行构建见 [docs/BUILD-ANDROID.md](docs/BUILD-ANDROID.md)。
+
+### 方式四：直接跑网页版（零依赖）
 
 纯静态文件，不需要 Node.js、不需要构建：
 
@@ -117,7 +129,7 @@ python -m http.server 8123
 
 > 必须通过 http 打开（不能双击 `index.html`），否则浏览器会限制 `localStorage` 与跨域请求。
 
-### 方式四：开发模式
+### 方式五：开发模式
 
 需要 Node.js 22+。
 
@@ -201,23 +213,30 @@ npm run dist     # 打包出安装版 + 便携版到 desktop/release/
 
 ```
 offerflow/
-├── index.html              # 页面骨架（侧边导航 + 顶栏 + 内容区 + 抽屉 + 弹窗）
-├── styles.css              # 全部样式（设计令牌在 :root）
+├── index.html              # 页面骨架（侧边导航 + 顶栏 + 内容区 + 抽屉 + 弹窗 + 底部导航）
+├── styles.css              # 全部样式（设计令牌在 :root，末端是移动端适配）
 ├── app.js                  # 状态、渲染、交互（约 1600 行）
 ├── ai.js                   # DeepSeek 接入层（chat / parseJD / prep / compare）
 ├── docs/
 │   ├── ARCHITECTURE.md     # 架构与实现细节
-│   ├── BUILD.md            # 打包与发布
+│   ├── BUILD.md            # 桌面版打包与发布
+│   ├── BUILD-ANDROID.md    # 安卓版构建、签名与调试
 │   ├── CHANGELOG.md        # 版本记录
-│   └── screenshots/
-└── desktop/                # Electron 桌面壳
-    ├── main.js             # 主进程：内置静态服务 + 窗口 + 菜单
-    ├── package.json        # electron-builder 配置
-    ├── build/icon.ico      # 应用图标
+│   └── screenshots/        # 桌面截图 + mobile-*.png 手机截图
+├── desktop/                # Electron 桌面壳
+│   ├── main.js             # 主进程：内置静态服务 + 窗口 + 菜单
+│   ├── package.json        # electron-builder 配置
+│   ├── build/icon.ico      # 应用图标
+│   └── scripts/
+│       ├── sync.js         # 把网页文件同步到 desktop/app（单一源文件）
+│       ├── make-icon.py    # 用 Pillow 生成多尺寸 icns/ico
+│       └── smoke.js        # 通过 CDP 驱动真实窗口做冒烟测试
+└── mobile/                 # Capacitor 安卓壳（与桌面壳共用同一份前端）
+    ├── capacitor.config.json
+    ├── android/            # 原生工程（Gradle，compileSdk 36 / minSdk 24）
     └── scripts/
-        ├── sync.js         # 把网页文件同步到 desktop/app（单一源文件）
-        ├── make-icon.py    # 用 Pillow 生成多尺寸 icns/ico
-        └── smoke.js        # 通过 CDP 驱动真实窗口做冒烟测试
+        ├── sync.js         # 把网页文件同步到 mobile/www
+        └── make-icons.py   # 生成各密度 launcher 图标与启动图
 ```
 
 ---
@@ -276,6 +295,31 @@ offerflow/
 | 便携版（从交付目录运行） | 10/10 通过 |
 
 安装包也做了完整往返：`/S` 静默安装（exit 0，写入 `%LOCALAPPDATA%\Programs\OfferFlow`，桌面与开始菜单快捷方式正常）→ 启动已安装程序 → 静默卸载后目录与快捷方式全部清空、不残留。
+
+### 第四轮：移植到安卓
+
+桌面版的三栏布局（侧边栏 + 列表 + 右侧抽屉）在手机上没法用，所以安卓版不是「套个壳」，而是把交互形态重做了一遍：
+
+| 桌面 | 手机 |
+| --- | --- |
+| 左侧竖向导航 | 底部五项固定导航（拇指可达） |
+| 顶栏「新增投递」文字按钮 | 顶栏 38px 圆形加号 |
+| 右侧抽屉（540px） | 全屏详情，自底部滑入 |
+| 居中弹窗 | 全屏表单，底部按钮固定 |
+| 阶段行：类型/形式/结果/日期/时间一行 | 拆两行：类型·形式·结果·删除 / 日期·时间 |
+| 筛选标签换行 | 单行横向滚动 |
+| 对比表整表显示 | 容器内横向滚动，首列「维度」吸附 |
+
+技术上是 Capacitor 8 + 同一份前端：`mobile/scripts/sync.js` 把根目录那四个文件同步进 `www`，再由 Gradle 打进 assets。Capacitor 9 的 CLI 要求 Node 24，所以选 8.x（要求 22），与本机工具链一致。
+
+**真机验证才能暴露的问题**（用 Android 16 模拟器，`adb` 操作 + 截图逐项核对）：
+
+1. **`body.dataset.view` 吞掉了所有点击** —— 为了给 CSS 提供「当前页」标记，我给 `<body>` 加了 `data-view`，结果事件委托里的 `closest('[data-view]')` 把整页都当成导航按钮，点卡片、点按钮全部失效。改用 `data-page`。
+2. **搜索框把顶栏撑破** —— `<input>` 的默认 `size` 让它在 flex 里不肯收缩，标题被迫挤压、加号溢出屏幕。补 `min-width: 0`。
+3. **表单底部按钮跑到屏幕外** —— `modal-body` 里的内容把弹窗撑高，`取消/保存` 被推到可视区外。原因是表单在 `.modal` 里还包了一层 `<form>`，这一层没参与纵向分配。让 `<form>` 也成为纵向 flex 容器后解决；同时把移动端的 `100dvh` 换成 `100%`，因为 WebView 里 `dvh` 会把系统栏算进来。
+4. **桌面回归** —— 修 (3) 时一度给 `.modal > form` 加了 `flex: 1`，桌面弹窗高度是 `auto`，直接把表单压扁成一条。最终把伸缩值只放在移动端规则里，两端各跑一遍截图确认。
+
+安装包的信任链最短：`keytool` 自签名 → `apksigner verify` 校验证书 → `aapt2 dump badging` 核对包名/版本/权限 → 模拟器安装运行。APK 约 3 MB。
 
 ---
 

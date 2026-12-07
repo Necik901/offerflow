@@ -4,9 +4,28 @@ desktop/app/
 desktop/release/
 dist/
 
+# 安卓工程
+mobile/www/                       # 由 scripts/sync.js 从根目录同步生成
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+*.apk
+*.aab
+
+# 签名密钥（自行生成，切勿提交）
+mobile/keystore/
+mobile/keystore.properties
+
 # 临时调试页（截图 / 自测用，避免误提交）
 _*.html
-!index.html
+!/index.html
+# 上面的反忽略只针对仓库根目录的 index.html
+mobile/www/
 
 # 系统与编辑器
 .DS_Store
@@ -22,3 +41,6 @@ npm-debug.log*
 # 放行应用图标（许多环境在全局 gitignore 里忽略了 build/）
 !desktop/build/
 desktop/build/preview-*.png
+
+# 放行 Gradle wrapper 的 jar（本机全局 gitignore 有 *.jar，缺了它克隆后 gradlew 跑不起来）
+!mobile/android/gradle/wrapper/gradle-wrapper.jar

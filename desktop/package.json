@@ -1,7 +1,7 @@
 {
   "name": "offerflow",
   "productName": "OfferFlow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "OfferFlow · 校招投递管理：记录投递进度、管理招聘流程、DeepSeek 辅助分析",
   "author": {
     "name": "OfferFlow"

@@ -306,11 +306,16 @@ function seedRecords() {
    渲染
    ========================================================== */
 function render() {
-  $$('.nav-item[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+  $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
   const meta = VIEW_META[state.view] || VIEW_META.overview;
   $('#pageTitle').textContent = meta.title;
   $('#pageSub').textContent = meta.sub;
   $('#navCount').textContent = state.records.length;
+  $$('.tab-count').forEach((el) => {
+    el.textContent = state.records.length;
+    el.classList.toggle('zero', state.records.length === 0);
+  });
+  document.body.dataset.page = state.view;
 
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + state.view));
   const host = $('#view-' + state.view);
@@ -727,7 +732,7 @@ function renderAssistant(host) {
           ${SUGGESTIONS.map((s) => `<button class="sug" data-act="sug" data-text="${esc(s)}">${esc(s)}</button>`).join('')}
         </div>` : ''}
         <div class="chat-input">
-          <textarea id="chatInput" rows="1" placeholder="基于你的投递数据提问，例如：我该优先推进哪一家？"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="${window.innerWidth <= 768 ? '提问，例如该优先推进哪家？' : '基于你的投递数据提问，例如：我该优先推进哪一家？'}"></textarea>
           <button class="btn primary" data-act="chat-send">发送</button>
         </div>
       </div>
@@ -1625,7 +1630,7 @@ function toast(msg, kind, action) {
    ========================================================== */
 function bindEvents() {
   document.addEventListener('click', async (e) => {
-    const navBtn = e.target.closest('.nav-item[data-view]');
+    const navBtn = e.target.closest('[data-view]');
     if (navBtn) { setView(navBtn.dataset.view); return; }
 
     const fchip = e.target.closest('[data-filter]');
@@ -1714,12 +1719,38 @@ function bindEvents() {
   });
 }
 
+/* ---------------- 原生返回键（仅 Android 壳内有 window.Capacitor） ---------------- */
+function setupNativeBack() {
+  try {
+    const C = window.Capacitor;
+    if (!C || typeof C.isNativePlatform !== 'function' || !C.isNativePlatform()) return;
+    const App = C.Plugins && C.Plugins.App;
+    if (!App || typeof App.addListener !== 'function') return;
+    App.addListener('backButton', () => {
+      if ($('#modalWrap').classList.contains('open')) { closeModal(); return; }
+      if ($('#drawer').classList.contains('open')) { closeDrawer(); return; }
+      if (state.view !== 'overview') { setView('overview'); return; }
+      App.exitApp();
+    });
+    // 切回前台时若跨天，刷新一次倒计时与「近期安排」
+    App.addListener('appStateChange', ({ isActive }) => { if (isActive) render(); });
+  } catch (err) {
+    console.warn('原生返回键注册失败', err);
+  }
+}
+
 /* ---------------- 启动 ---------------- */
 function init() {
   load();
   bindEvents();
   updateAiPill();
   setView('overview');
+  setupNativeBack();
+  // 窄屏顶栏空间有限，缩短搜索占位文案
+  if (window.matchMedia('(max-width: 768px)').matches) {
+    const si = $('#searchInput');
+    if (si) si.placeholder = '搜索企业 / 岗位';
+  }
 }
 
 init();

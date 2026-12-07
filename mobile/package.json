@@ -1,0 +1,23 @@
+{
+  "name": "offerflow-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OfferFlow 校招投递管理 · Android 客户端（Capacitor 壳 + 共用网页资源）",
+  "scripts": {
+    "sync:web": "node scripts/sync.js",
+    "build": "node scripts/sync.js && cap sync android",
+    "apk": "node scripts/sync.js && cap sync android && cd android && gradlew.bat assembleRelease",
+    "apk:debug": "node scripts/sync.js && cap sync android && cd android && gradlew.bat assembleDebug",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

@@ -49,8 +49,8 @@ npm run dist
 
 | 文件 | 类型 | 说明 |
 | --- | --- | --- |
-| `OfferFlow-Setup-1.0.0.exe` | NSIS 安装版 | per-user 安装到 `%LOCALAPPDATA%\Programs\OfferFlow`，不需要管理员权限，可自选目录，创建桌面与开始菜单快捷方式 |
-| `OfferFlow-Portable-1.0.0.exe` | 便携版 | 单文件，双击自解压到临时目录运行 |
+| `OfferFlow-Setup-1.1.0.exe` | NSIS 安装版 | per-user 安装到 `%LOCALAPPDATA%\Programs\OfferFlow`，不需要管理员权限，可自选目录，创建桌面与开始菜单快捷方式 |
+| `OfferFlow-Portable-1.1.0.exe` | 便携版 | 单文件，双击自解压到临时目录运行 |
 | `win-unpacked/` | 免打包目录 | 调试用，可直接运行其中的 `OfferFlow.exe` |
 
 只想要目录、不想出安装包：`npm run dist:dir`。
@@ -66,7 +66,7 @@ SMOKE_EXE="$PWD/release/win-unpacked/OfferFlow.exe" \
 SMOKE_CWD="$PWD/release/win-unpacked" node scripts/smoke.js
 
 # 便携版
-SMOKE_EXE="$PWD/release/OfferFlow-Portable-1.0.0.exe" node scripts/smoke.js
+SMOKE_EXE="$PWD/release/OfferFlow-Portable-1.1.0.exe" node scripts/smoke.js
 ```
 
 脚本会打印 10 项断言结果并输出截图，退出码非 0 表示有失败。
@@ -74,7 +74,7 @@ SMOKE_EXE="$PWD/release/OfferFlow-Portable-1.0.0.exe" node scripts/smoke.js
 安装包往返测试（PowerShell）：
 
 ```powershell
-Start-Process .\release\OfferFlow-Setup-1.0.0.exe -ArgumentList "/S" -Wait
+Start-Process .\release\OfferFlow-Setup-1.1.0.exe -ArgumentList "/S" -Wait
 Get-Item "$env:LOCALAPPDATA\Programs\OfferFlow\OfferFlow.exe"
 & "$env:LOCALAPPDATA\Programs\OfferFlow\Uninstall OfferFlow.exe" /S
 ```
@@ -98,6 +98,18 @@ Get-Item "$env:LOCALAPPDATA\Programs\OfferFlow\OfferFlow.exe"
 ```bash
 env -u ELECTRON_RUN_AS_NODE -u NODE_OPTIONS ./node_modules/.bin/electron .
 ```
+
+**打包时 `Response code 502 (Bad Gateway)` / 卡在下载 Electron**
+
+`electron-builder` 会绕过 `node_modules` 再下一份 Electron 压缩包（`electron-v<ver>-win32-x64.zip`），
+镜像抽风时这一步就会 502。既然 `npm install` 已经把 Electron 解压好了，直接让它用现成的：
+
+```bash
+env -u ELECTRON_RUN_AS_NODE -u NODE_OPTIONS CSC_IDENTITY_AUTO_DISCOVERY=false \
+  ./node_modules/.bin/electron-builder --win --config.electronDist=node_modules/electron/dist
+```
+
+日志里出现 `using custom unpacked Electron distribution` 就说明生效，全程不再联网。
 
 **SmartScreen 提示「Windows 已保护你的电脑」**
 
