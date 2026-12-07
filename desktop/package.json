@@ -1,0 +1,73 @@
+{
+  "name": "offerflow",
+  "productName": "OfferFlow",
+  "version": "1.0.0",
+  "description": "OfferFlow · 校招投递管理：记录投递进度、管理招聘流程、DeepSeek 辅助分析",
+  "author": {
+    "name": "OfferFlow"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "start": "npm run sync && electron .",
+    "dist": "npm run sync && electron-builder --win",
+    "dist:dir": "npm run sync && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.offerflow.desktop",
+    "productName": "OfferFlow",
+    "copyright": "Copyright © 2026 OfferFlow",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "build/icon.ico"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "OfferFlow-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OfferFlow 校招投递管理",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "OfferFlow-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "OfferFlow-Portable-${version}.${ext}",
+      "unicode": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,60 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build installer + portable
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+
+      - name: Smoke test packaged app
+        working-directory: desktop
+        shell: bash
+        env:
+          SMOKE_EXE: ${{ github.workspace }}\desktop\release\win-unpacked\OfferFlow.exe
+          SMOKE_CWD: ${{ github.workspace }}\desktop\release\win-unpacked
+        run: node scripts/smoke.js release/ci-smoke.png
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfferFlow-windows-x64
+          path: |
+            desktop/release/*.exe
+            desktop/release/ci-smoke.png
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            desktop/release/OfferFlow-Setup-*.exe \
+            desktop/release/OfferFlow-Portable-*.exe \
+            --title "OfferFlow ${GITHUB_REF_NAME}" \
+            --notes "详见 [CHANGELOG](docs/CHANGELOG.md)。未签名安装包，首次运行请点「更多信息 → 仍要运行」。"

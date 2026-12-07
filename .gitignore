@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+desktop/app/
+desktop/release/
+dist/
+
+# 临时调试页（截图 / 自测用，避免误提交）
+_*.html
+!index.html
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# 日志
+*.log
+npm-debug.log*
+
+# 放行应用图标（许多环境在全局 gitignore 里忽略了 build/）
+!desktop/build/
+desktop/build/preview-*.png
