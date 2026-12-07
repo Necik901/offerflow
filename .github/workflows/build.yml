@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
@@ -53,8 +53,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            desktop/release/OfferFlow-Setup-*.exe \
-            desktop/release/OfferFlow-Portable-*.exe \
-            --title "OfferFlow ${GITHUB_REF_NAME}" \
-            --notes "详见 [CHANGELOG](docs/CHANGELOG.md)。未签名安装包，首次运行请点「更多信息 → 仍要运行」。"
+          # 幂等：Release 已存在（例如手动发布过）时改为覆盖上传
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" desktop/release/*.exe --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              desktop/release/OfferFlow-Setup-*.exe \
+              desktop/release/OfferFlow-Portable-*.exe \
+              --title "OfferFlow ${GITHUB_REF_NAME}" \
+              --notes "详见 [CHANGELOG](https://github.com/Necik901/offerflow/blob/main/docs/CHANGELOG.md)。未签名安装包，首次运行请点「更多信息 → 仍要运行」。"
+          fi

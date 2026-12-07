@@ -19,6 +19,12 @@ const SHOT = process.argv[2] || path.join(ROOT, 'release', 'smoke.png');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+if (typeof WebSocket === 'undefined') {
+  console.error('需要 Node.js 22 及以上：本脚本用内置 WebSocket 连接 DevTools 协议');
+  process.exit(1);
+}
+
+
 async function getTarget() {
   for (let i = 0; i < 60; i += 1) {
     try {

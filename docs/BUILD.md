@@ -3,7 +3,7 @@
 ## 前置条件
 
 - Windows 10 / 11 x64
-- Node.js 20+（开发时使用 22.23）
+- Node.js 22+（`scripts/smoke.js` 依赖内置的 `WebSocket`；开发时使用 22.23）
 - Python 3 + Pillow（仅重新生成图标时需要）
 
 ## 首次准备

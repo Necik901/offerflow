@@ -106,6 +106,8 @@ python -m http.server 8123
 
 ### 方式三：开发模式
 
+需要 Node.js 22+。
+
 ```bash
 cd desktop
 npm install
